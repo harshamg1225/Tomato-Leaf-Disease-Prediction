@@ -1,10 +1,11 @@
 import streamlit as st
 import numpy as np
-import tensorflow as tf
+
 from PIL import Image
 
-# Load model
-model = tf.keras.models.load_model("my_model.keras")
+from keras.models import load_model
+
+model = load_model("model.h5")
 
 # Class names (update based on your dataset)
 class_names = [
