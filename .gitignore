@@ -1,0 +1,10 @@
+tomoto_leaf/
+
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore Python cache
+__pycache__/
+*.pyc
