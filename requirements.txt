@@ -1,9 +1,4 @@
-pandas 
-numpy 
-matplotlib 
-seaborn 
-scikit-learn
-ipykernel
-streamlit
-h5py
-
+tensorflow==2.20.0
+gradio
+pillow
+numpy
