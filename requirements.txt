@@ -6,4 +6,5 @@ scikit-learn
 ipykernel
 streamlit
 h5py
-
+onnxruntime
+tf2onnx

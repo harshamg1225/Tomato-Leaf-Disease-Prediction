@@ -1,16 +1,13 @@
 import streamlit as st
 import numpy as np
 from PIL import Image
-import tensorflow as tf
+import onnxruntime as ort
 
-# Load TFLite model
-interpreter = tf.lite.Interpreter(model_path="model.tflite")
-interpreter.allocate_tensors()
+# Load ONNX model
+session = ort.InferenceSession("model.onnx")
 
-input_details = interpreter.get_input_details()
-output_details = interpreter.get_output_details()
+input_name = session.get_inputs()[0].name
 
-# Class names
 class_names = [
     "Tomato___Bacterial_spot",
     "Tomato___Early_blight",
@@ -26,31 +23,20 @@ class_names = [
 
 st.title("🍅 Tomato Leaf Disease Prediction")
 
-# Upload image
 uploaded_file = st.file_uploader("Upload an image", type=["jpg", "png", "jpeg"])
 
-if uploaded_file is not None:
+if uploaded_file:
     img = Image.open(uploaded_file).convert("RGB")
-    st.image(img, caption="Uploaded Image", use_column_width=True)
+    st.image(img)
 
-    # Preprocess
     img = img.resize((224, 224))
     img_array = np.array(img, dtype=np.float32) / 255.0
     img_array = np.expand_dims(img_array, axis=0)
 
-    # Prediction
-    interpreter.set_tensor(input_details[0]["index"], img_array)
-    interpreter.invoke()
-    pred = interpreter.get_tensor(output_details[0]["index"])
+    pred = session.run(None, {input_name: img_array})[0]
 
     predicted_class = class_names[np.argmax(pred)]
     confidence = np.max(pred)
 
-    # Output
-    st.success(f"Prediction: {predicted_class}")
-    st.info(f"Confidence: {confidence:.2f}")
-
-    # Show probabilities
-    st.subheader("Prediction Probabilities:")
-    for i, cls in enumerate(class_names):
-        st.write(f"{cls}: {pred[0][i]:.2f}")
+    st.success(f"{predicted_class}")
+    st.write(f"Confidence: {confidence:.2f}")
