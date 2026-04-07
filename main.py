@@ -1,12 +1,10 @@
-import streamlit as st
+import gradio as gr
 import numpy as np
 from PIL import Image
 import onnxruntime as ort
 
-# Load ONNX model
-session = ort.InferenceSession("model.onnx")
-
-input_name = session.get_inputs()[0].name
+# Load model
+model = tf.keras.models.load_model("model.h5")
 
 class_names = [
     "Tomato___Bacterial_spot",
@@ -21,22 +19,24 @@ class_names = [
     "Tomato___healthy",
 ]
 
-st.title("🍅 Tomato Leaf Disease Prediction")
 
-uploaded_file = st.file_uploader("Upload an image", type=["jpg", "png", "jpeg"])
-
-if uploaded_file:
-    img = Image.open(uploaded_file).convert("RGB")
-    st.image(img)
-
-    img = img.resize((224, 224))
-    img_array = np.array(img, dtype=np.float32) / 255.0
+def predict(image):
+    img = image.resize((224, 224))
+    img_array = np.array(img) / 255.0
     img_array = np.expand_dims(img_array, axis=0)
 
-    pred = session.run(None, {input_name: img_array})[0]
+    pred = model.predict(img_array)
 
-    predicted_class = class_names[np.argmax(pred)]
-    confidence = np.max(pred)
+    return {class_names[i]: float(pred[0][i]) for i in range(len(class_names))}
 
-    st.success(f"{predicted_class}")
-    st.write(f"Confidence: {confidence:.2f}")
+
+interface = gr.Interface(
+    fn=predict,
+    inputs=gr.Image(type="pil"),
+    outputs=gr.Label(num_top_classes=3),
+    title="🍅 Tomato Leaf Disease Prediction",
+    description="Upload a tomato leaf image to detect disease",
+)
+
+
+interface.launch()

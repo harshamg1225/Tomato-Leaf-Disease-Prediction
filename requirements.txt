@@ -1,10 +1,7 @@
-pandas 
-numpy 
-matplotlib 
-seaborn 
-scikit-learn
-ipykernel
-streamlit
-h5py
-onnxruntime
-tf2onnx
+tensorflow==2.20.0
+gradio
+pillow
+numpy
+
+
+
